@@ -871,7 +871,7 @@ button.small.muted{min-height:44px;padding:10px 12px;display:inline-flex;align-i
     <p class="small muted">«Открыть неделю» снимает отметки «сделано» за текущую неделю и возвращает недельный отчёт в ожидание. Подходы, веса и еда остаются.</p>
     <button type="button" class="small muted" id="reset" style="padding:8px">Сбросить все тренировки</button>
   </section>
-  <p class="credit">FITOKILL v75 · фото: free-exercise-db (свободная лицензия) · видео: wger.de, автор Goulart, CC BY-SA 4.0</p>
+  <p class="credit">FITOKILL v76 · фото: free-exercise-db (свободная лицензия) · видео: wger.de, автор Goulart, CC BY-SA 4.0</p>
 </div></main>
 
 <!-- слои -->
@@ -900,7 +900,7 @@ button.small.muted{min-height:44px;padding:10px 12px;display:inline-flex;align-i
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_V="75";
+const APP_V="76";
 /* ========= ДАННЫЕ ========= */
 // b: от какого прошлого веса считать, k: коэффициент, db: гантель, r: отдых (с), big: крупный шаг для ног/становой
 const EX={
@@ -2622,6 +2622,9 @@ $("obW").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(b.dataset.prev!==undefined){obStep--;renderOnboard();return}
   if(b.dataset.next!==undefined){if(q.type==="text"){obAns.name=$("obText").value.trim();S.name=obAns.name;saveS()}obStep++;renderOnboard();return}
   if(b.dataset.o!==undefined){if(q.multi){let a=obAns[q.id]||[];if(b.dataset.o==="ничего")a=["ничего"];else{a=a.filter(x=>x!=="ничего");a=a.includes(b.dataset.o)?a.filter(x=>x!==b.dataset.o):a.concat(b.dataset.o)}obAns[q.id]=a;renderOnboard()}else{obAns[q.id]=b.dataset.o;obStep++;renderOnboard()}}});
+{const dates=LS.get("vf_dates",[]),last=dates[dates.length-1];const gap=last?(dUTC(today())-dUTC(last))/864e5:0;const p=gap>=21?.8:gap>=14?.9:1;let n=0;
+  Object.entries(LOG).forEach(([id,L])=>{const x=L[L.length-1];if(!x||!EX[id]||EX[id].bw)return;const w=Math.max(0,...(x.w||[]));if(w<=0)return;if(REC[id]&&REC[id].w!=null)return;REC[id]={w:rnd(w*p,2.5),reps:String(x.r&&x.r[0]||8),dir:"eq",fails:0,why:(p<1?"После перерыва: ":"")+"вес из журнала "+w+" кг"+(p<1?" −"+Math.round((1-p)*100)+"%":"")+". 2–3 повтора в запасе."};n++});
+  if(n){LS.set("vf_rec",REC);LS.set("vf_gapfix_n",1)}}
 if(!LS.get("vf_gapfix",0)){const dates=LS.get("vf_dates",[]),last=dates[dates.length-1];const gap=last?(dUTC(today())-dUTC(last))/864e5:0;
   if(gap>=21&&S.gapSeen===last&&!S.cyc&&(S.w||0)===0&&Object.keys(LOG).length){
     Object.entries(LOG).forEach(([id,L])=>{const x=L[L.length-1];if(!x)return;const w=Math.max(0,...(x.w||[]));if(REC[id]&&REC[id].w!=null)return;const r=REC[id]||{reps:String(x.r&&x.r[0]||8),dir:"eq",fails:0};if(w>0)r.w=rnd(w*.8,2.5);r.dir="eq";r.fails=0;r.why="После перерыва 3 нед: −20% от последнего ("+(w||"—")+" кг). 2–3 повтора в запасе.";REC[id]=r});
