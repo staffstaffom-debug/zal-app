@@ -871,7 +871,7 @@ button.small.muted{min-height:44px;padding:10px 12px;display:inline-flex;align-i
     <p class="small muted">«Открыть неделю» снимает отметки «сделано» за текущую неделю и возвращает недельный отчёт в ожидание. Подходы, веса и еда остаются.</p>
     <button type="button" class="small muted" id="reset" style="padding:8px">Сбросить все тренировки</button>
   </section>
-  <p class="credit">FITOKILL v74 · фото: free-exercise-db (свободная лицензия) · видео: wger.de, автор Goulart, CC BY-SA 4.0</p>
+  <p class="credit">FITOKILL v75 · фото: free-exercise-db (свободная лицензия) · видео: wger.de, автор Goulart, CC BY-SA 4.0</p>
 </div></main>
 
 <!-- слои -->
@@ -900,7 +900,7 @@ button.small.muted{min-height:44px;padding:10px 12px;display:inline-flex;align-i
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_V="74";
+const APP_V="75";
 /* ========= ДАННЫЕ ========= */
 // b: от какого прошлого веса считать, k: коэффициент, db: гантель, r: отдых (с), big: крупный шаг для ног/становой
 const EX={
@@ -1211,9 +1211,9 @@ function checkDeload(){const wk=wkOfDate(today()),dates=LS.get("vf_dates",[]);
   const feed=LS.get("vf_feed",[]).filter(f=>wkOfDate(f.date)===wk),dn=feed.filter(f=>f.dir==="dn").length;
   const weeksTrained=new Set(dates.map(wkOfDate)).size;
   if((weeksTrained>0&&weeksTrained%5===0&&!dates.some(x=>wkOfDate(x)===wk+1))||dn>=3){S.deload=1;S.deloadWk=wk+1;saveS();toast(dn>=3?"3 упражнения вниз за неделю — следующая неделя разгрузочная":"5 недель отработано — следующая неделя разгрузочная (60% веса, половина подходов)")}}
-function checkGap(){const dates=LS.get("vf_dates",[]);if(!dates.length)return;const last=dates[dates.length-1],gap=(dUTC(today())-dUTC(last))/864e5;if(gap<7||S.gapSeen===last)return;S.gapSeen=last;
+function checkGap(){const dates=LS.get("vf_dates",[]);if(!dates.length)return;const last=dates[dates.length-1],gap=(dUTC(today())-dUTC(last))/864e5;if(gap<7)return;const tier=gap>=21?3:gap>=14?2:1;if(S.gapSeen===last&&(S.gapTier||3)>=tier)return;const prevP=S.gapSeen===last?(S.gapP||1):1;S.gapSeen=last;S.gapTier=tier;
   let p=1,msg="";if(gap>=21){p=.8;msg="Перерыв "+Math.round(gap/7)+" нед: веса −20% от твоих, новый цикл с недели 1. За 2 недели вернёмся."}else if(gap>=14){p=.9;msg="Пропуск 2 недели: веса −10%."}else{p=.95;msg="Пропуск неделя: веса −5%, дальше по плану."}
-  Object.values(REC).forEach(r=>{if(r&&r.w!=null)r.w=rnd(r.w*p,2.5);r.fails=0;if(gap>=21){r.dir="eq";r.why="После перерыва "+Math.round(gap/7)+" нед: −20%. 2–3 повтора в запасе, без отказа. Отметишь «легко» — вернём быстрее."}});
+  S.gapP=p;p=p/prevP;Object.values(REC).forEach(r=>{if(r&&r.w!=null)r.w=rnd(r.w*p,2.5);r.fails=0;if(gap>=21){r.dir="eq";r.why="После перерыва "+Math.round(gap/7)+" нед: −20%. 2–3 повтора в запасе, без отказа. Отметишь «легко» — вернём быстрее."}});
   if(gap>=21){const had=(S.w||0)>0||weekDone().length>0;const mon=new Date();mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));if(!S.start0)S.start0=S.start;if(had)S.cyc=(S.cyc||0)+1;S.w=0;S.wManual=1;S.start=mon.getFullYear()+"-"+String(mon.getMonth()+1).padStart(2,"0")+"-"+String(mon.getDate()).padStart(2,"0");S.startP=0;CUR={};LS.set("vf_cur",{})}
   saveS();saveAll();toast(msg)}
 
@@ -1221,7 +1221,7 @@ function checkGap(){const dates=LS.get("vf_dates",[]);if(!dates.length)return;co
 function renderTrain(){
   saveS();
   {const wd0=weekDone(),nd=[0,1,2,3].slice(0,DAYS.length).find(d=>!wd0.includes(d)),tr=LS.get("vf_dates",[]).includes(today());document.querySelector("#v-train .wrap").classList.toggle("rest",tr||nd==null||new Date().getHours()>=12)}
-  $("vtag").textContent="v"+APP_V;{const n=LS.get("vf_logfix_n",0);if(n){LS.set("vf_logfix_n",0);setTimeout(()=>toast(`Вернул из снимка ${n} записей тренировок`),800)}}
+  $("vtag").textContent="v"+APP_V;{const n=LS.get("vf_logfix_n",0);if(n){LS.set("vf_logfix_n",0);setTimeout(()=>toast(`Вернул из снимка ${n} записей тренировок`),800)}if(LS.get("vf_gapfix_n",0)){LS.set("vf_gapfix_n",0);setTimeout(()=>toast("Восстановил веса из журнала (−20%) и открыл Цикл 2 · Неделя 1"),800)}}
   const h=new Date().getHours();$("hello").textContent=(h<12?"Доброе утро":h<18?"Добрый день":"Добрый вечер")+(NAME()?", "+NAME():"");
   const dates=LS.get("vf_dates",[]);$("streak").textContent=dates.length?`${dates.length} трен.`:"старт";
   const wk=$("weeks");wk.innerHTML="";
@@ -2622,6 +2622,12 @@ $("obW").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   if(b.dataset.prev!==undefined){obStep--;renderOnboard();return}
   if(b.dataset.next!==undefined){if(q.type==="text"){obAns.name=$("obText").value.trim();S.name=obAns.name;saveS()}obStep++;renderOnboard();return}
   if(b.dataset.o!==undefined){if(q.multi){let a=obAns[q.id]||[];if(b.dataset.o==="ничего")a=["ничего"];else{a=a.filter(x=>x!=="ничего");a=a.includes(b.dataset.o)?a.filter(x=>x!==b.dataset.o):a.concat(b.dataset.o)}obAns[q.id]=a;renderOnboard()}else{obAns[q.id]=b.dataset.o;obStep++;renderOnboard()}}});
+if(!LS.get("vf_gapfix",0)){const dates=LS.get("vf_dates",[]),last=dates[dates.length-1];const gap=last?(dUTC(today())-dUTC(last))/864e5:0;
+  if(gap>=21&&S.gapSeen===last&&!S.cyc&&(S.w||0)===0&&Object.keys(LOG).length){
+    Object.entries(LOG).forEach(([id,L])=>{const x=L[L.length-1];if(!x)return;const w=Math.max(0,...(x.w||[]));if(REC[id]&&REC[id].w!=null)return;const r=REC[id]||{reps:String(x.r&&x.r[0]||8),dir:"eq",fails:0};if(w>0)r.w=rnd(w*.8,2.5);r.dir="eq";r.fails=0;r.why="После перерыва 3 нед: −20% от последнего ("+(w||"—")+" кг). 2–3 повтора в запасе.";REC[id]=r});
+    if(!REC.chestrow)REC.chestrow={w:25,reps:"10",why:"Замена становой: упор грудью, поясница выключена. Пауза вверху 1 сек.",dir:"eq",fails:0};if(!REC.latpull)REC.latpull={w:40,reps:"12",why:"Широчайшие без осевой нагрузки. Тяни локтями к поясу.",dir:"eq",fails:0};
+    const mon=new Date();mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));if(!S.start0)S.start0=S.start;S.cyc=1;S.w=0;S.wManual=1;S.start=mon.getFullYear()+"-"+String(mon.getMonth()+1).padStart(2,"0")+"-"+String(mon.getDate()).padStart(2,"0");S.startP=0;S.gapTier=3;S.gapP=.8;CUR={};LS.set("vf_cur",{});LS.set("vf_rec",REC);LS.set("vf_s",S);LS.set("vf_gapfix_n",1)}
+  LS.set("vf_gapfix",1)}
 applyProgram();checkGap();
 {const a=new URLSearchParams(location.search).get("a");if(a==="eat")setTimeout(()=>{go("food");$("eatIn").focus()},300);if(a==="start")setTimeout(()=>startNext(),400)}
 document.querySelectorAll("#langSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===(S.lang||"ru")));
