@@ -871,7 +871,7 @@ button.small.muted{min-height:44px;padding:10px 12px;display:inline-flex;align-i
     <p class="small muted">«Открыть неделю» снимает отметки «сделано» за текущую неделю и возвращает недельный отчёт в ожидание. Подходы, веса и еда остаются.</p>
     <button type="button" class="small muted" id="reset" style="padding:8px">Сбросить все тренировки</button>
   </section>
-  <p class="credit">FITOKILL v73 · фото: free-exercise-db (свободная лицензия) · видео: wger.de, автор Goulart, CC BY-SA 4.0</p>
+  <p class="credit">FITOKILL v74 · фото: free-exercise-db (свободная лицензия) · видео: wger.de, автор Goulart, CC BY-SA 4.0</p>
 </div></main>
 
 <!-- слои -->
@@ -900,7 +900,7 @@ button.small.muted{min-height:44px;padding:10px 12px;display:inline-flex;align-i
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_V="73";
+const APP_V="74";
 /* ========= ДАННЫЕ ========= */
 // b: от какого прошлого веса считать, k: коэффициент, db: гантель, r: отдых (с), big: крупный шаг для ног/становой
 const EX={
@@ -1212,8 +1212,10 @@ function checkDeload(){const wk=wkOfDate(today()),dates=LS.get("vf_dates",[]);
   const weeksTrained=new Set(dates.map(wkOfDate)).size;
   if((weeksTrained>0&&weeksTrained%5===0&&!dates.some(x=>wkOfDate(x)===wk+1))||dn>=3){S.deload=1;S.deloadWk=wk+1;saveS();toast(dn>=3?"3 упражнения вниз за неделю — следующая неделя разгрузочная":"5 недель отработано — следующая неделя разгрузочная (60% веса, половина подходов)")}}
 function checkGap(){const dates=LS.get("vf_dates",[]);if(!dates.length)return;const last=dates[dates.length-1],gap=(dUTC(today())-dUTC(last))/864e5;if(gap<7||S.gapSeen===last)return;S.gapSeen=last;
-  let p=1,msg="";if(gap>=21){p=.8;msg="Пропуск 3+ недели: веса −20%, неделя 1 заново.";S.w=0}else if(gap>=14){p=.9;msg="Пропуск 2 недели: веса −10%."}else{p=.95;msg="Пропуск неделя: веса −5%, дальше по плану."}
-  Object.values(REC).forEach(r=>{if(r&&r.w!=null)r.w=rnd(r.w*p,2.5);r.fails=0});if(gap>=21)REC={};saveS();saveAll();toast(msg)}
+  let p=1,msg="";if(gap>=21){p=.8;msg="Перерыв "+Math.round(gap/7)+" нед: веса −20% от твоих, новый цикл с недели 1. За 2 недели вернёмся."}else if(gap>=14){p=.9;msg="Пропуск 2 недели: веса −10%."}else{p=.95;msg="Пропуск неделя: веса −5%, дальше по плану."}
+  Object.values(REC).forEach(r=>{if(r&&r.w!=null)r.w=rnd(r.w*p,2.5);r.fails=0;if(gap>=21){r.dir="eq";r.why="После перерыва "+Math.round(gap/7)+" нед: −20%. 2–3 повтора в запасе, без отказа. Отметишь «легко» — вернём быстрее."}});
+  if(gap>=21){const had=(S.w||0)>0||weekDone().length>0;const mon=new Date();mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));if(!S.start0)S.start0=S.start;if(had)S.cyc=(S.cyc||0)+1;S.w=0;S.wManual=1;S.start=mon.getFullYear()+"-"+String(mon.getMonth()+1).padStart(2,"0")+"-"+String(mon.getDate()).padStart(2,"0");S.startP=0;CUR={};LS.set("vf_cur",{})}
+  saveS();saveAll();toast(msg)}
 
 /* ========= ТРЕНИРОВКА: ГЛАВНАЯ ========= */
 function renderTrain(){
